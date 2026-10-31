@@ -300,7 +300,7 @@ Estas decisões de negócio influenciam diretamente a lógica do código e preci
 
 De acordo com o mapeamento arquitetural do projeto, o sistema divide-se em camadas funcionais interdependentes, separando o escopo de navegação dos usuários, as lógicas centrais e a camada de persistência:
 
-### 👤 Área da Cliente (Frontend da Usuária)
+###  Área da Cliente (Frontend da Usuária)
 Camada voltada para o autoatendimento e navegação externa do público-alvo:
 * Gestão e atualização de perfil cadastral.
 * Consulta e filtragem ao catálogo de serviços estéticos.
@@ -313,7 +313,7 @@ Camada voltada para o autoatendimento e navegação externa do público-alvo:
 
 ------------------------------------------------------------------------
 
-### ◽ Matriz de Responsabilidade dos Módulos
+###  Matriz de Responsabilidade dos Módulos
 
 A tabela abaixo consolida o papel técnico e operacional de cada componente do ecossistema do sistema:
 
@@ -334,7 +334,7 @@ A tabela abaixo consolida o papel técnico e operacional de cada componente do e
 
 ------------------------------------------------------------------------
 
-### 🔁 Fluxo de Comunicação Intermodular
+###  Fluxo de Comunicação Intermodular
 
 Para evitar o acoplamento excessivo e impedir que o sistema se torne um monólito complexo, os módulos conversam entre si por meio de eventos ou requisições internas (APIs). 
 
@@ -382,7 +382,7 @@ Os casos de uso descrevem detalhadamente o passo a passo de como os diferentes a
 ========================================================================
 
 
-### 💼 Área Administrativa (Painel de Gestão)
+###  Área Administrativa (Painel de Gestão)
 Interface interna restrita às colaboradoras e alta gerência para controle do estabelecimento:
 * Monitoramento e controle da agenda de atendimentos.
 * Gestão do cadastro geral de clientes e fichas cadastrais.
@@ -393,7 +393,7 @@ Interface interna restrita às colaboradoras e alta gerência para controle do e
 
 ------------------------------------------------------------------------
 
-### 🔄 Módulos Compartilhados (Regras de Core / APIs)
+###  Módulos Compartilhados (Regras de Core / APIs)
 Serviços transversais que servem de ponte estrutural entre as duas pontas da aplicação:
 * **Autenticação:** Mecanismos de login seguro, validação de tokens, controle de acessos (RBAC) e recuperação de contas.
 * **Agendamentos:** Motor de busca por janelas de horários e regras para evitar concorrência de agendamentos.
@@ -402,7 +402,7 @@ Serviços transversais que servem de ponte estrutural entre as duas pontas da ap
 
 ------------------------------------------------------------------------
 
-### 🗄️ Banco de Dados (Persistência)
+###  Banco de Dados (Persistência)
 Camada de persistência relacional responsável por estruturar os dados com integridade:
 * **Clientes / Funcionários:** Perfis, dados de contato e níveis de permissão.
 * **Serviços:** Catálogos, durações médias, precificações e vínculos.
@@ -411,14 +411,14 @@ Camada de persistência relacional responsável por estruturar os dados com inte
 * **Estoque:** Quantitativos de materiais, alertas de nível mínimo e lotes de validade.
 
 ========================================================================
-### 📑 Caso de Uso UC002: Remarcar um Serviço
+###  Caso de Uso UC002: Remarcar um Serviço
 
 * **Ator Principal:** Cliente
 * **Pré-condições:**
   1. A cliente deve estar devidamente autenticada no sistema.
   2. A cliente deve possuir ao menos um agendamento futuro ativo no sistema.
 
-#### 🟢 Fluxo Principal
+####  Fluxo Principal
 1. A cliente acessa o painel logado e navega até a seção "Meus Agendamentos".
 2. A cliente localiza e seleciona o agendamento específico que deseja remarcar.
 3. O sistema varre as regras de negócio para validar se a janela de tempo atual respeita a política de prazos de alteração do estabelecimento.
@@ -430,22 +430,22 @@ Camada de persistência relacional responsável por estruturar os dados com inte
 9. O sistema renderiza uma mensagem de sucesso na tela para a cliente.
 10. O módulo de notificações dispara um alerta de relesgamento tanto para a cliente quanto para a profissional escalada.
 
-#### 🟡 Fluxos Alternativos e de Exceção
+####  Fluxos Alternativos e de Exceção
 * **FA01 - Violação da Política de Tempo:** Se a cliente tentar remarcar o serviço fora do prazo limite estabelecido pelas regras do negócio, o sistema deve bloquear a operação, exibir um aviso contendo os termos e contatos do estabelecimento para resolução manual e reter o status original do agendamento.
 
-#### 🔵 Pós-condição
+####  Pós-condição
 * O agendamento original é liberado na agenda, o novo horário é bloqueado em definitivo e o histórico da transação é atualizado com o novo cronograma.
 
 ------------------------------------------------------------------------
 
-### 📑 Caso de Uso UC003: Gerenciar Estoque
+###  Caso de Uso UC003: Gerenciar Estoque
 
 * **Ator Principal:** Funcionária Autorizada (Recepcionista, Gerente ou Administradora)
 * **Pré-condições:**
   1. O usuário operador deve possuir nível de privilégio adequado para manipulação de estoque.
   2. O material ou insumo a ser movimentado deve estar previamente cadastrado.
 
-#### 🟢 Fluxo Principal
+####  Fluxo Principal
 1. A funcionária realiza a autenticação e acessa o módulo de Controle de Estoque.
 2. A funcionária pesquisa e seleciona o material ou produto desejado na listagem.
 3. A funcionária escolhe o tipo de operação desejada: "Registrar Entrada" ou "Registrar Saída".
@@ -454,10 +454,10 @@ Camada de persistência relacional responsável por estruturar os dados com inte
 6. O sistema executa uma rotina automática de validação comparando o novo saldo contra o estoque mínimo definido para o item.
 7. O sistema exibe um aviso em tela confirmando o sucesso da gravação física da movimentação.
 
-#### 🟡 Fluxos Alternativos e de Exceção
+####  Fluxos Alternativos e de Exceção
 * **FA01 - Alerta de Limite Mínimo Atingido:** Caso a verificação do passo 6 aponte que o saldo atual ficou igual ou inferior ao estoque mínimo configurado, o sistema executa o passo 7 normalmente, porém gera um indicador visual persistente de alerta (bandeira de atenção ou tag de reabastecimento urgente) na ficha do produto.
 
-#### 🔵 Pós-condição
+####  Pós-condição
 * A movimentação de estoque é imutavelmente adicionada ao histórico de auditoria e a quantidade total atualizada passa a refletir em todas as consultas administrativas do sistema.
 
 ========================================================================
@@ -481,7 +481,7 @@ Os critérios de aceitação estipulam as premissas objetivas para homologar se 
 
 ------------------------------------------------------------------------
 
-### ⚙️ Critérios de Aceitação em Formato de Engenharia (BDD)
+###  Critérios de Aceitação em Formato de Engenharia (BDD)
 
 #### Cenário 01: Prevenção de Conflito de Agendamentos na Agenda
 * **Dado que** a profissional "Ana Clara" possui um atendimento agendado e confirmado no intervalo das 10h00 às 11h00;
@@ -494,7 +494,7 @@ Os critérios de aceitação estipulam as premissas objetivas para homologar se 
 
 Para viabilizar uma entrega de valor ágil e sustentável, mitigando o risco de hipertrofia de escopo antes do lançamento comercial, o projeto foi segmentado em três grandes fases evolucionárias:
 
-### 🚀 Fase 1: Mínimo Produto Viável (MVP)
+###  Fase 1: Mínimo Produto Viável (MVP)
 Foco centralizado em colocar a engrenagem principal de agendamentos e faturamento para funcionar o mais rápido possível no ambiente real.
 
 * **Cadastro e Login:** Sistema de autenticação seguro para os clientes e equipe técnica.
@@ -510,7 +510,7 @@ Foco centralizado em colocar a engrenagem principal de agendamentos e faturament
 
 ------------------------------------------------------------------------
 
-### 📈 Fase 2: Expansão Operacional e Administrativa
+###  Fase 2: Expansão Operacional e Administrativa
 Foco voltado ao aprimoramento da gestão de retaguarda, fidelização e ferramentas de controle interno.
 
 * **Módulo de Avaliações:** Retorno de feedback com estrelas e comentários para melhoria dos serviços.
@@ -522,7 +522,7 @@ Foco voltado ao aprimoramento da gestão de retaguarda, fidelização e ferramen
 
 ------------------------------------------------------------------------
 
-### 💎 Fase 3: Inteligência de Negócio e Escalar
+###  Fase 3: Inteligência de Negócio e Escalar
 Foco em marketing avançado, retenção massiva de clientes e expansão para estruturas complexas.
 
 * **Lista de Espera Inteligente:** Notificação automatizada para clientes em fila quando houver desistências.
